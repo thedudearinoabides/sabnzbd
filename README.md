@@ -126,7 +126,7 @@ cosign verify ghcr.io/thedudearinoabides/sabnzbd:latest \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 
 gh attestation verify oci://ghcr.io/thedudearinoabides/sabnzbd:latest \
-  --repo thedudearinoabides/sabnzbd
+  --repo thedudearinoabides/sabnzbd --predicate-type https://spdx.dev/Document/v2.3
 ```
 
 ## Run
