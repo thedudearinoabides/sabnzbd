@@ -172,9 +172,13 @@ Notes:
   the image runs as UID/GID 65532.
 - Only `/config`, `/downloads`, `/incomplete-downloads` and `/tmp` need to be
   writable. `HOME` is `/config`; Python writes no bytecode.
-- SABnzbd runs in the foreground as PID 1 on port 8080 (`--server
-  0.0.0.0:8080`, set on every start). It shuts down cleanly on `docker stop`.
-- The image has a health check against the web UI (busybox `wget`).
+- SABnzbd runs in the foreground as PID 1 and shuts down cleanly on
+  `docker stop`. On a first start (no `sabnzbd.ini` yet) it listens on
+  `[::]:8080`, which covers IPv4 and IPv6. After that it uses the host and
+  port saved in `sabnzbd.ini`, so an existing config keeps its port.
+  `-e SABNZBD_SERVER=host:port` overrides both.
+- The image has a health check against the web UI on the configured port
+  (busybox `wget`).
 - On first start, open `http://<host>:8080` for the setup wizard. If you
   reach SABnzbd by a host name, add it under Config, Special,
   `host_whitelist`.

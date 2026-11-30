@@ -99,9 +99,13 @@ WORKDIR /config
 USER 65532:65532
 EXPOSE 8080
 
-# Healthy once the web UI answers (busybox wget, already in the image).
-HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
-  CMD ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+COPY --chmod=0755 entrypoint.sh healthcheck.sh /app/
 
-# Foreground (no --daemon), so SABnzbd is PID 1 and gets SIGTERM directly.
-ENTRYPOINT ["/app/venv/bin/python", "/app/sabnzbd/SABnzbd.py", "--config-file", "/config", "--server", "0.0.0.0:8080", "--browser", "0"]
+# Healthy once the web UI answers on the configured port (busybox wget).
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD ["/app/healthcheck.sh"]
+
+# Foreground (no --daemon): the entrypoint execs SABnzbd, so it is PID 1 and
+# gets SIGTERM directly. It keeps the host and port saved in sabnzbd.ini and
+# only defaults to [::]:8080 (IPv4 and IPv6) on a first start.
+ENTRYPOINT ["/app/entrypoint.sh"]
