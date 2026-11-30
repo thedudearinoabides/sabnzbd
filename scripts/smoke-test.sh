@@ -15,11 +15,7 @@ gid=1000
 
 cfg="$(mktemp -d)"
 sudo chown "$uid:$gid" "$cfg"
-cleanup() {
-  docker rm -f "$name" >/dev/null 2>&1 || true
-  sudo rm -rf "$cfg"
-}
-trap cleanup EXIT
+trap 'docker rm -f "$name" >/dev/null 2>&1 || true; sudo rm -rf "$cfg"' EXIT
 
 docker rm -f "$name" >/dev/null 2>&1 || true
 docker run -d --name "$name" \
@@ -70,7 +66,6 @@ check() {
 }
 check "par2 runs" par2 -V
 check "7zz runs" 7zz i
-check "7zz has the RAR codecs" sh -c '7zz i | grep -qw Rar5'
 check "unrar runs" unrar -iver
 check "root filesystem is read-only" sh -c '! touch /probe 2>/dev/null'
 check "/config is writable" sh -c 'test -s /config/sabnzbd.ini'
@@ -114,7 +109,7 @@ size="$(docker image inspect -f '{{.Size}}' "$image")"
   x "grep -E ' (/|/config|/tmp|/downloads|/incomplete-downloads) ' /proc/mounts"
   echo '```'; echo "</details>"
   echo "<details><summary>Unpack tools</summary>"; echo; echo '```'
-  x "par2 -V | head -n 1; 7zz | sed -n 2p; unrar -iver"
+  x "par2 -V | head -n 1; 7zz | sed -n 2p; echo \"unrar \$(unrar -iver)\"; echo '7zz RAR support (RAR is extracted by unrar):'; 7zz i | grep -i rar || echo 'none'"
   echo '```'; echo "</details>"
   echo "<details><summary>Disk use</summary>"; echo; echo '```'
   x "du -sh /app/sabnzbd /app/venv /usr/lib/python3.* /usr/bin/7zz /usr/bin/unrar /usr/bin/par2 /usr/share/zoneinfo"

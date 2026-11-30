@@ -174,7 +174,7 @@ jobs:
           persist-credentials: false
 
       - name: Build
-        uses: ./.github/actions/build-image
+        uses: $/.github/actions/build-image
         with:
           arch: ${{ matrix.arch }}
           version: ${{ needs.resolve.outputs.version }}
@@ -283,7 +283,7 @@ jobs:
       # Same inputs, build time and cache as the tested build.
       - name: Rebuild from cache and push by digest
         id: build
-        uses: ./.github/actions/build-image
+        uses: $/.github/actions/build-image
         with:
           arch: ${{ matrix.arch }}
           version: ${{ needs.resolve.outputs.version }}

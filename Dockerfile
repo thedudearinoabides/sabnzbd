@@ -59,9 +59,11 @@ RUN tar -xzf unrar.tar.gz \
  && uv pip install --python /app/venv/bin/python \
       --override /tmp/requirements-overrides.txt \
       -r /app/sabnzbd/requirements.txt \
- && find /app -depth -type d -name __pycache__ -exec rm -rf {} + \
+ && /app/venv/bin/python -c "import sabctools, cryptography, cherrypy, Cheetah, orjson, zc.lockfile, apprise, requests, requests_oauthlib, oauthlib.oauth2, jwt, urllib3, certifi; print('sabctools', sabctools.__version__)" \
+ && ! /app/venv/bin/python -c "import setuptools" 2>/dev/null \
+ && ! /app/venv/bin/python -c "import ujson" 2>/dev/null \
  && find /app/venv -type f -name '*.so' -exec strip --strip-unneeded {} + \
- && /app/venv/bin/python -c "import sabctools, cryptography, cherrypy, Cheetah, apprise, requests, requests_oauthlib, oauthlib.oauth2, jwt, urllib3, certifi; print('sabctools', sabctools.__version__)"
+ && find /app -depth -type d -name __pycache__ -exec rm -rf {} +
 
 
 FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf

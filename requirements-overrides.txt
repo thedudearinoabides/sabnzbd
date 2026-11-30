@@ -26,3 +26,12 @@ oauthlib>=4.0.1
 # CVE-2026-97687, CVE-2026-97689 (high), CVE-2026-97688, fixed in 2.8.0.
 # SABnzbd pins 2.7.0; requests 2.34.2 accepts urllib3<3.
 urllib3>=2.8.0
+
+# Left out to keep the image small (an override whose marker is never true
+# drops the package). The build checks that both are absent.
+# setuptools: required only by zc.lockfile 4.0's metadata; zc.lockfile uses a
+# native namespace package and never imports setuptools or pkg_resources.
+setuptools ; sys_platform == "never"
+# ujson: SABnzbd's fallback JSON library, used only when orjson is missing
+# (sabnzbd/api.py imports orjson first); orjson is installed.
+ujson ; sys_platform == "never"
