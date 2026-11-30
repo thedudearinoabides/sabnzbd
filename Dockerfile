@@ -45,6 +45,7 @@ WORKDIR /tmp
 RUN tar -xzf unrar.tar.gz \
  && make -C unrar -j"$(nproc)" unrar \
  && install -D -m 0755 -s unrar/unrar /out/usr/bin/unrar \
+ && install -D -m 0644 unrar/license.txt /out/usr/share/licenses/unrar/license.txt \
  && mkdir -p /app/sabnzbd \
  && tar -xzf sabnzbd.tar.gz -C /app/sabnzbd --strip-components=1 \
  && grep -qx "__version__ = \"${SABNZBD_VERSION}\"" /app/sabnzbd/sabnzbd/version.py \
@@ -85,7 +86,7 @@ RUN echo "apk refresh ${APK_REFRESH}" >/dev/null \
  && find /usr/lib/python3.* -depth -type d -name __pycache__ -exec rm -rf {} + \
  && mkdir -p /config /downloads /incomplete-downloads
 
-COPY --from=build /out/usr/bin/unrar /usr/bin/unrar
+COPY --from=build /out/ /
 COPY --from=build /app /app
 
 ENV HOME=/config \
