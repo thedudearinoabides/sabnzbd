@@ -1,0 +1,10 @@
+# SABnzbd's own source tree inside the image. Vulnerabilities in these files
+# are fixed only by a new SABnzbd release, so the scan gate skips them. They
+# are still scanned and reported (full report artifact + Security tab).
+# The Python packages in /app/venv are NOT listed here: they are dependencies
+# this repository installs and can upgrade (requirements-overrides.txt), so
+# their fixable vulnerabilities block a release.
+# One Trivy --skip-dirs pattern per line.
+
+/app/sabnzbd
+/app/sabnzbd/**

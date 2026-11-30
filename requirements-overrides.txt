@@ -1,0 +1,7 @@
+# Version overrides for SABnzbd's Python dependencies, applied with
+# `uv pip install --override` on top of SABnzbd's own requirements.txt.
+#
+# Add a line here when the image scan finds a fixable vulnerability in a
+# package that SABnzbd pins, after checking that SABnzbd still works with the
+# fixed version. Give the advisory and the reason on the line above it.
+# Empty means SABnzbd's own pins are used unchanged.
