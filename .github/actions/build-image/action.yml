@@ -11,8 +11,6 @@ inputs:
     required: true
   version:
     required: true
-  url:
-    required: true
   sha256:
     required: true
   source-date-epoch:
@@ -46,7 +44,6 @@ runs:
         platforms: linux/${{ inputs.arch }}
         build-args: |
           SABNZBD_VERSION=${{ inputs.version }}
-          SABNZBD_URL=${{ inputs.url }}
           SABNZBD_SHA256=${{ inputs.sha256 }}
           APK_REFRESH=${{ github.run_id }}
         labels: |
@@ -74,7 +71,6 @@ runs:
         platforms: linux/${{ inputs.arch }}
         build-args: |
           SABNZBD_VERSION=${{ inputs.version }}
-          SABNZBD_URL=${{ inputs.url }}
           SABNZBD_SHA256=${{ inputs.sha256 }}
           APK_REFRESH=${{ github.run_id }}
         labels: |

@@ -48,7 +48,6 @@ jobs:
     outputs:
       version: ${{ steps.release.outputs.version }}
       major: ${{ steps.release.outputs.major }}
-      url: ${{ steps.release.outputs.url }}
       sha256: ${{ steps.release.outputs.sha256 }}
       image: ${{ steps.name.outputs.image }}
       build: ${{ steps.need.outputs.build }}
@@ -179,7 +178,6 @@ jobs:
         with:
           arch: ${{ matrix.arch }}
           version: ${{ needs.resolve.outputs.version }}
-          url: ${{ needs.resolve.outputs.url }}
           sha256: ${{ needs.resolve.outputs.sha256 }}
           source-date-epoch: ${{ needs.resolve.outputs.epoch }}
           cache-write: "true"
@@ -289,7 +287,6 @@ jobs:
         with:
           arch: ${{ matrix.arch }}
           version: ${{ needs.resolve.outputs.version }}
-          url: ${{ needs.resolve.outputs.url }}
           sha256: ${{ needs.resolve.outputs.sha256 }}
           source-date-epoch: ${{ needs.resolve.outputs.epoch }}
           image: ${{ needs.resolve.outputs.image }}

@@ -12,7 +12,6 @@
 FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS build
 
 ARG SABNZBD_VERSION
-ARG SABNZBD_URL
 ARG SABNZBD_SHA256
 # UnRAR 7.23 (stable). RARLAB publishes no checksums, so the tarball is
 # pinned by the SHA-256 recorded when this version was adopted.
@@ -31,7 +30,7 @@ RUN echo "apk refresh ${APK_REFRESH}" >/dev/null \
  && apk upgrade --no-cache \
  && apk add --no-cache build-base libffi-dev openssl-dev python3 python3-dev uv
 
-ADD --checksum=sha256:${SABNZBD_SHA256} ${SABNZBD_URL} /tmp/sabnzbd.tar.gz
+ADD --checksum=sha256:${SABNZBD_SHA256} https://github.com/sabnzbd/sabnzbd/releases/download/${SABNZBD_VERSION}/SABnzbd-${SABNZBD_VERSION}-src.tar.gz /tmp/sabnzbd.tar.gz
 ADD --checksum=sha256:${UNRAR_SHA256} https://www.rarlab.com/rar/unrarsrc-${UNRAR_VERSION}.tar.gz /tmp/unrar.tar.gz
 COPY requirements-overrides.txt /tmp/requirements-overrides.txt
 
@@ -48,22 +47,21 @@ RUN tar -xzf unrar.tar.gz \
  && install -D -m 0755 -s unrar/unrar /out/usr/bin/unrar \
  && mkdir -p /app/sabnzbd \
  && tar -xzf sabnzbd.tar.gz -C /app/sabnzbd --strip-components=1 \
- && cd /app/sabnzbd \
- && grep -qx "__version__ = \"${SABNZBD_VERSION}\"" sabnzbd/version.py \
- && sed -i 's|^version_check = OptionNumber("misc", "check_new_rel", 1)$|version_check = OptionNumber("misc", "check_new_rel", 0)|' sabnzbd/cfg.py \
- && grep -qx 'version_check = OptionNumber("misc", "check_new_rel", 0)' sabnzbd/cfg.py \
+ && grep -qx "__version__ = \"${SABNZBD_VERSION}\"" /app/sabnzbd/sabnzbd/version.py \
+ && sed -i 's|^version_check = OptionNumber("misc", "check_new_rel", 1)$|version_check = OptionNumber("misc", "check_new_rel", 0)|' /app/sabnzbd/sabnzbd/cfg.py \
+ && grep -qx 'version_check = OptionNumber("misc", "check_new_rel", 0)' /app/sabnzbd/sabnzbd/cfg.py \
  && sed -i -e 's|^DEF_DOWNLOAD_DIR = os.path.normpath("Downloads/incomplete")$|DEF_DOWNLOAD_DIR = "/incomplete-downloads"|' \
-           -e 's|^DEF_COMPLETE_DIR = os.path.normpath("Downloads/complete")$|DEF_COMPLETE_DIR = "/downloads"|' sabnzbd/constants.py \
- && grep -qx 'DEF_DOWNLOAD_DIR = "/incomplete-downloads"' sabnzbd/constants.py \
- && grep -qx 'DEF_COMPLETE_DIR = "/downloads"' sabnzbd/constants.py \
- && rm -rf tests po tools linux README.html \
+           -e 's|^DEF_COMPLETE_DIR = os.path.normpath("Downloads/complete")$|DEF_COMPLETE_DIR = "/downloads"|' /app/sabnzbd/sabnzbd/constants.py \
+ && grep -qx 'DEF_DOWNLOAD_DIR = "/incomplete-downloads"' /app/sabnzbd/sabnzbd/constants.py \
+ && grep -qx 'DEF_COMPLETE_DIR = "/downloads"' /app/sabnzbd/sabnzbd/constants.py \
+ && rm -rf /app/sabnzbd/tests /app/sabnzbd/po /app/sabnzbd/tools /app/sabnzbd/linux /app/sabnzbd/README.html \
  && uv venv --python /usr/bin/python3 /app/venv \
  && uv pip install --python /app/venv/bin/python \
       --override /tmp/requirements-overrides.txt \
       -r /app/sabnzbd/requirements.txt \
  && find /app -depth -type d -name __pycache__ -exec rm -rf {} + \
  && find /app/venv -type f -name '*.so' -exec strip --strip-unneeded {} + \
- && /app/venv/bin/python -c "import sabctools, cryptography, cherrypy, Cheetah; print('sabctools', sabctools.__version__)"
+ && /app/venv/bin/python -c "import sabctools, cryptography, cherrypy, Cheetah, apprise, requests, requests_oauthlib, oauthlib.oauth2, jwt, urllib3, certifi; print('sabctools', sabctools.__version__)"
 
 
 FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
