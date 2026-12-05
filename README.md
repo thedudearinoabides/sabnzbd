@@ -9,7 +9,8 @@ SABnzbd project.
 
 ## How the image is made
 
-The [build workflow](.github/workflows/build.yaml) runs on every push and
+The [build workflow](.github/workflows/build.yaml), which calls the shared
+[container-ci](https://github.com/thedudearinoabides/container-ci) pipeline, runs on every push and
 pull request, daily, and on demand:
 
 1. Asks the GitHub API for the newest **stable** release of
@@ -100,7 +101,8 @@ results are published so you can decide for yourself:
 
   ```sh
   cosign verify-attestation --type vuln \
-    --certificate-identity-regexp '^https://github.com/thedudearinoabides/sabnzbd/' \
+    --certificate-identity-regexp '^https://github\.com/thedudearinoabides/container-ci/\.github/workflows/image\.yaml@' \
+    --certificate-github-workflow-repository thedudearinoabides/sabnzbd \
     --certificate-oidc-issuer https://token.actions.githubusercontent.com \
     ghcr.io/thedudearinoabides/sabnzbd:latest | jq -r .payload | base64 -d | jq .predicate
   ```
@@ -122,7 +124,9 @@ do.
 
 ```sh
 cosign verify ghcr.io/thedudearinoabides/sabnzbd:latest \
-  --certificate-identity-regexp '^https://github.com/thedudearinoabides/sabnzbd/\.github/workflows/build\.yaml@refs/heads/main$' \
+  --certificate-identity-regexp '^https://github\.com/thedudearinoabides/container-ci/\.github/workflows/image\.yaml@' \
+  --certificate-github-workflow-repository thedudearinoabides/sabnzbd \
+  --certificate-github-workflow-ref refs/heads/main \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 
 gh attestation verify oci://ghcr.io/thedudearinoabides/sabnzbd:latest \
