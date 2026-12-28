@@ -9,7 +9,7 @@
 #          zones, plus the venv and the application. Runs as a non-root user
 #          and works with a read-only root filesystem.
 
-FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS build
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS build
 
 ARG SABNZBD_VERSION
 ARG SABNZBD_SHA256
@@ -67,7 +67,7 @@ RUN tar -xzf unrar.tar.gz \
  && find /app -depth -type d -name __pycache__ -exec rm -rf {} +
 
 
-FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 
 ARG SABNZBD_VERSION
 ARG APK_REFRESH=manual
